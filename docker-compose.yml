@@ -1,6 +1,7 @@
 services:
-  app:
+  nginx:
     image: 'jc21/nginx-proxy-manager:latest'
+    container_name: nginx
     restart: unless-stopped
     environment:
       TZ: "America/NewYork"
@@ -11,3 +12,25 @@ services:
     volumes:
       - ./data:/data
       - ./letsencrypt:/etc/letsencrypt
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    command: tunnel --config /etc/cloudflared/config.yml run
+    volumes:
+      - ~/.cloudflared:/etc/cloudflared
+
+  jekyll:
+    build: 
+      context: /home/ty/blog
+      dockerfile: Dockerfile
+    container_name: jekyll
+    restart: unless-stopped
+    volumes:
+      - ~/blog:/srv/jekyll
+    environment:
+      - JEKYLL_ENV=production
+      - LC_ALL=C.UTF-8
+    expose:
+      - "4000"
